@@ -45,7 +45,8 @@ You work **individually**. You hand in **screenshots and your load balancer URL*
 
 | File | What it is |
 |---|---|
-| `diagrams/tier1-core.drawio` … `tier5-loadtest.drawio` | The architecture after each tier. Open them in [draw.io](https://app.diagrams.net). |
+| `diagrams/tier1-core.png` … `tier5-loadtest.png` | The architecture after each tier, as images. They are also shown in this README. |
+| `diagrams/tier1-core.drawio` … `tier5-loadtest.drawio` | The same diagrams as editable source. Open them in [draw.io](https://app.diagrams.net). |
 | `sql/students.sql` | Sample student records, loaded in Tier 3 |
 | `userdata/bastion.sh` | User data for the bastion host. Installs `psql` and `ab`, and runs the app until Tier 4. |
 | `userdata/launch-template.sh` | User data for the web servers. You fill in your database settings. |
@@ -71,7 +72,12 @@ The app reads its database settings from `/etc/studentapp.env` on every request.
 
 ## Tier 1: Core (about 40 minutes)
 
-Build the network and your way in: the campus gets a fence, a gate, and a porter's lodge. Diagram: `diagrams/tier1-core.drawio`.
+Build the network and your way in: the campus gets a fence, a gate, and a porter's lodge. Diagram: [`diagrams/tier1-core.drawio`](diagrams/tier1-core.drawio) (editable in [draw.io](https://app.diagrams.net)).
+
+![Tier 1 architecture](diagrams/tier1-core.png)
+
+<details>
+<summary>Overview diagram (Mermaid): Tier 1</summary>
 
 ```mermaid
 flowchart LR
@@ -94,8 +100,10 @@ flowchart LR
   linkStyle 2 stroke:#808080,stroke-width:2px
 ```
 
+</details>
+
 <details>
-<summary>Subnet view: what runs where after Tier 1</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 1</summary>
 
 ```mermaid
 flowchart TB
@@ -207,7 +215,12 @@ On the bastion, check that the tools are installed: `psql --version` and `ab -V`
 
 ## Tier 2: Web (about 2 hours)
 
-Public web servers in an Auto Scaling group, behind a load balancer. The database starts creating in the background, but you don't connect it yet. Does the website work without one? It depends, and here the answer is yes. Diagram: `diagrams/tier2-web.drawio`.
+Public web servers in an Auto Scaling group, behind a load balancer. The database starts creating in the background, but you don't connect it yet. Does the website work without one? It depends, and here the answer is yes. Diagram: [`diagrams/tier2-web.drawio`](diagrams/tier2-web.drawio) (editable in [draw.io](https://app.diagrams.net)).
+
+![Tier 2 architecture](diagrams/tier2-web.png)
+
+<details>
+<summary>Overview diagram (Mermaid): Tier 2</summary>
 
 ```mermaid
 flowchart LR
@@ -238,8 +251,10 @@ flowchart LR
   linkStyle 5 stroke:#808080,stroke-width:2px
 ```
 
+</details>
+
 <details>
-<summary>Subnet view: what runs where after Tier 2</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 2</summary>
 
 ```mermaid
 flowchart TB
@@ -382,7 +397,12 @@ Hand in your **load balancer URL** and:
 
 ## Tier 3: Data (about 50 minutes)
 
-Connect the database you started in 2.2, load student records, and watch them appear on your website. Admissions finally has something to admit. Diagram: `diagrams/tier3-data.drawio`.
+Connect the database you started in 2.2, load student records, and watch them appear on your website. Admissions finally has something to admit. Diagram: [`diagrams/tier3-data.drawio`](diagrams/tier3-data.drawio) (editable in [draw.io](https://app.diagrams.net)).
+
+![Tier 3 architecture](diagrams/tier3-data.png)
+
+<details>
+<summary>Overview diagram (Mermaid): Tier 3</summary>
 
 ```mermaid
 flowchart LR
@@ -417,8 +437,10 @@ flowchart LR
   linkStyle 7 stroke:#00A4A6,stroke-width:2px,stroke-dasharray:5 5
 ```
 
+</details>
+
 <details>
-<summary>Subnet view: what runs where after Tier 3</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 3</summary>
 
 ```mermaid
 flowchart TB
@@ -530,7 +552,12 @@ Refresh the bastion's page: you now see the student records, read from RDS.
 
 ## Tier 4: NAT (about 1 hour 15 minutes)
 
-Diagram: `diagrams/tier4-nat.drawio`. In this tier you move the web servers out of the internet's reach. This is how web tiers are usually built in production, so the answer to "do I need to know this?" does not depend on anything.
+Diagram: [`diagrams/tier4-nat.drawio`](diagrams/tier4-nat.drawio) (editable in [draw.io](https://app.diagrams.net)). In this tier you move the web servers out of the internet's reach. This is how web tiers are usually built in production, so the answer to "do I need to know this?" does not depend on anything.
+
+![Tier 4 architecture](diagrams/tier4-nat.png)
+
+<details>
+<summary>Overview diagram (Mermaid): Tier 4</summary>
 
 ```mermaid
 flowchart LR
@@ -566,8 +593,10 @@ flowchart LR
   linkStyle 7 stroke:#808080,stroke-width:2px
 ```
 
+</details>
+
 <details>
-<summary>Subnet view: what runs where after Tier 4</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 4</summary>
 
 ```mermaid
 flowchart TB
@@ -687,9 +716,14 @@ The AWS Well-Architected Framework has six pillars. Answer in a few sentences ea
 
 ## Tier 5 (optional): Load test, scaling, and CPU credits (about 1 to 1.5 hours)
 
-Diagram: `diagrams/tier5-loadtest.drawio`.
+Diagram: [`diagrams/tier5-loadtest.drawio`](diagrams/tier5-loadtest.drawio) (editable in [draw.io](https://app.diagrams.net)).
 
 Admissions day at Hangtervanaf: everyone applies at once. How many requests can your setup handle? It depends, and in this tier you find out on what.
+
+![Tier 5 architecture](diagrams/tier5-loadtest.png)
+
+<details>
+<summary>Overview diagram (Mermaid): Tier 5</summary>
 
 ```mermaid
 flowchart LR
@@ -729,8 +763,10 @@ flowchart LR
   linkStyle 8 stroke:#E6B800,stroke-width:2px
 ```
 
+</details>
+
 <details>
-<summary>Subnet view: what runs where after Tier 5</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 5</summary>
 
 ```mermaid
 flowchart TB
