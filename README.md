@@ -40,12 +40,13 @@ You work **individually**. You hand in **screenshots and your load balancer URL*
 - **Instance type:** `t3.micro` for all instances.
 - **Budget:** you have 100 USD. The load balancer and public IPv4 addresses cost money every hour, also when you're not working. The NAT gateway (Tier 4) costs the most. See [Saving budget](#saving-budget-between-sessions).
 - **Restrictions:** CloudShell and Cloud9 are not available. You work from your own laptop and through the bastion host.
-- **Diagrams:** each tier starts with a small overview diagram. Colours: HTTP yellow, database turquoise, SSH red, management traffic (psql and SSH) dashed, outbound internet grey. The detailed diagrams are in `diagrams/`.
+- **Diagrams:** each tier starts with a diagram of the architecture after that tier, plus a collapsible subnet view that shows what runs in which subnet. Colours: HTTP yellow, database turquoise, SSH red, management traffic (psql and SSH) dashed, outbound internet grey. The editable `.drawio` sources are in `diagrams/`.
 - **Files in this repository:**
 
 | File | What it is |
 |---|---|
-| `diagrams/tier1-core.drawio` … `tier5-loadtest.drawio` | The architecture after each tier. Open them in [draw.io](https://app.diagrams.net). |
+| `diagrams/tier1-core.png` … `tier5-loadtest.png` | The architecture after each tier, as images. They are also shown in this README. |
+| `diagrams/tier1-core.drawio` … `tier5-loadtest.drawio` | The same diagrams as editable source. Open them in [draw.io](https://app.diagrams.net). |
 | `sql/students.sql` | Sample student records, loaded in Tier 3 |
 | `userdata/bastion.sh` | User data for the bastion host. Installs `psql` and `ab`, and runs the app until Tier 4. |
 | `userdata/launch-template.sh` | User data for the web servers. You fill in your database settings. |
@@ -71,31 +72,12 @@ The app reads its database settings from `/etc/studentapp.env` on every request.
 
 ## Tier 1: Core (about 40 minutes)
 
-Build the network and your way in: the campus gets a fence, a gate, and a porter's lodge. Diagram: `diagrams/tier1-core.drawio`.
+Build the network and your way in: the campus gets a fence, a gate, and a porter's lodge. Diagram: [`diagrams/tier1-core.drawio`](diagrams/tier1-core.drawio) (editable in [draw.io](https://app.diagrams.net)).
 
-```mermaid
-flowchart LR
-  users([Users])
-  admin([Admin])
-  internet((Internet))
-  subgraph VPC
-    subgraph Public
-      bastion[Bastion host + app]
-    end
-    subgraph Private[Private, offline]
-      prvempty[empty]
-    end
-  end
-  admin <-- SSH 22 --> bastion
-  users <-- HTTP 80 --> bastion
-  bastion <-- outbound --> internet
-  linkStyle 0 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 1 stroke:#E6B800,stroke-width:2px
-  linkStyle 2 stroke:#808080,stroke-width:2px
-```
+![Tier 1 architecture](diagrams/tier1-core.png)
 
 <details>
-<summary>Subnet view: what runs where after Tier 1</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 1</summary>
 
 ```mermaid
 flowchart TB
@@ -207,39 +189,12 @@ On the bastion, check that the tools are installed: `psql --version` and `ab -V`
 
 ## Tier 2: Web (about 2 hours)
 
-Public web servers in an Auto Scaling group, behind a load balancer. The database starts creating in the background, but you don't connect it yet. Does the website work without one? It depends, and here the answer is yes. Diagram: `diagrams/tier2-web.drawio`.
+Public web servers in an Auto Scaling group, behind a load balancer. The database starts creating in the background, but you don't connect it yet. Does the website work without one? It depends, and here the answer is yes. Diagram: [`diagrams/tier2-web.drawio`](diagrams/tier2-web.drawio) (editable in [draw.io](https://app.diagrams.net)).
 
-```mermaid
-flowchart LR
-  users([Users])
-  admin([Admin])
-  internet((Internet))
-  subgraph VPC
-    subgraph Public
-      alb{{Load balancer}}
-      web[Web servers<br>Auto Scaling group]
-      bastion[Bastion host + app]
-    end
-    subgraph Private[Private, offline]
-      rds[(RDS - creating)]
-    end
-  end
-  users <-- HTTP 80 --> alb
-  alb <-- HTTP 80 --> web
-  admin <-- SSH 22 --> bastion
-  users <-- HTTP 80 --> bastion
-  bastion <-- SSH 22 --> web
-  web <-- outbound --> internet
-  linkStyle 0 stroke:#E6B800,stroke-width:2px
-  linkStyle 1 stroke:#E6B800,stroke-width:2px
-  linkStyle 2 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 3 stroke:#E6B800,stroke-width:2px
-  linkStyle 4 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 5 stroke:#808080,stroke-width:2px
-```
+![Tier 2 architecture](diagrams/tier2-web.png)
 
 <details>
-<summary>Subnet view: what runs where after Tier 2</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 2</summary>
 
 ```mermaid
 flowchart TB
@@ -382,43 +337,12 @@ Hand in your **load balancer URL** and:
 
 ## Tier 3: Data (about 50 minutes)
 
-Connect the database you started in 2.2, load student records, and watch them appear on your website. Admissions finally has something to admit. Diagram: `diagrams/tier3-data.drawio`.
+Connect the database you started in 2.2, load student records, and watch them appear on your website. Admissions finally has something to admit. Diagram: [`diagrams/tier3-data.drawio`](diagrams/tier3-data.drawio) (editable in [draw.io](https://app.diagrams.net)).
 
-```mermaid
-flowchart LR
-  users([Users])
-  admin([Admin])
-  internet((Internet))
-  subgraph VPC
-    subgraph Public
-      alb{{Load balancer}}
-      web[Web servers<br>Auto Scaling group]
-      bastion[Bastion host + app]
-    end
-    subgraph Private[Private, offline]
-      rds[(RDS<br>student records)]
-    end
-  end
-  users <-- HTTP 80 --> alb
-  alb <-- HTTP 80 --> web
-  admin <-- SSH 22 --> bastion
-  users <-- HTTP 80 --> bastion
-  bastion <-- SSH 22 --> web
-  web <-- outbound --> internet
-  web <-- 5432 --> rds
-  bastion <-. psql 5432 .-> rds
-  linkStyle 0 stroke:#E6B800,stroke-width:2px
-  linkStyle 1 stroke:#E6B800,stroke-width:2px
-  linkStyle 2 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 3 stroke:#E6B800,stroke-width:2px
-  linkStyle 4 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 5 stroke:#808080,stroke-width:2px
-  linkStyle 6 stroke:#00A4A6,stroke-width:2px
-  linkStyle 7 stroke:#00A4A6,stroke-width:2px,stroke-dasharray:5 5
-```
+![Tier 3 architecture](diagrams/tier3-data.png)
 
 <details>
-<summary>Subnet view: what runs where after Tier 3</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 3</summary>
 
 ```mermaid
 flowchart TB
@@ -530,44 +454,12 @@ Refresh the bastion's page: you now see the student records, read from RDS.
 
 ## Tier 4: NAT (about 1 hour 15 minutes)
 
-Diagram: `diagrams/tier4-nat.drawio`. In this tier you move the web servers out of the internet's reach. This is how web tiers are usually built in production, so the answer to "do I need to know this?" does not depend on anything.
+Diagram: [`diagrams/tier4-nat.drawio`](diagrams/tier4-nat.drawio) (editable in [draw.io](https://app.diagrams.net)). In this tier you move the web servers out of the internet's reach. This is how web tiers are usually built in production, so the answer to "do I need to know this?" does not depend on anything.
 
-```mermaid
-flowchart LR
-  users([Users])
-  admin([Admin])
-  internet((Internet))
-  subgraph VPC
-    subgraph Public
-      alb{{Load balancer}}
-      bastion[Bastion host]
-      nat[NAT gateway]
-    end
-    subgraph Private
-      web[Web servers<br>Auto Scaling group]
-      rds[(RDS<br>student records)]
-    end
-  end
-  users <-- HTTP 80 --> alb
-  alb <-- HTTP 80 --> web
-  admin <-- SSH 22 --> bastion
-  bastion <-- SSH 22 --> web
-  web <-- 5432 --> rds
-  bastion <-. psql 5432 .-> rds
-  web <-- outbound --> nat
-  nat <-- outbound --> internet
-  linkStyle 0 stroke:#E6B800,stroke-width:2px
-  linkStyle 1 stroke:#E6B800,stroke-width:2px
-  linkStyle 2 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 3 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 4 stroke:#00A4A6,stroke-width:2px
-  linkStyle 5 stroke:#00A4A6,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 6 stroke:#808080,stroke-width:2px
-  linkStyle 7 stroke:#808080,stroke-width:2px
-```
+![Tier 4 architecture](diagrams/tier4-nat.png)
 
 <details>
-<summary>Subnet view: what runs where after Tier 4</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 4</summary>
 
 ```mermaid
 flowchart TB
@@ -687,50 +579,14 @@ The AWS Well-Architected Framework has six pillars. Answer in a few sentences ea
 
 ## Tier 5 (optional): Load test, scaling, and CPU credits (about 1 to 1.5 hours)
 
-Diagram: `diagrams/tier5-loadtest.drawio`.
+Diagram: [`diagrams/tier5-loadtest.drawio`](diagrams/tier5-loadtest.drawio) (editable in [draw.io](https://app.diagrams.net)).
 
 Admissions day at Hangtervanaf: everyone applies at once. How many requests can your setup handle? It depends, and in this tier you find out on what.
 
-```mermaid
-flowchart LR
-  users([Users])
-  admin([Admin])
-  internet((Internet))
-  cw[CloudWatch<br>metrics]
-  subgraph VPC
-    subgraph Public
-      alb{{Load balancer}}
-      bastion[Bastion host]
-      nat[NAT gateway]
-    end
-    subgraph Private
-      web[Web servers<br>Auto Scaling group]
-      rds[(RDS<br>student records)]
-    end
-  end
-  users <-- HTTP 80 --> alb
-  alb <-- HTTP 80 --> web
-  admin <-- SSH 22 --> bastion
-  bastion <-- SSH 22 --> web
-  web <-- 5432 --> rds
-  bastion <-. psql 5432 .-> rds
-  web <-- outbound --> nat
-  nat <-- outbound --> internet
-  bastion <-- ab load test --> alb
-  web -. metrics .-> cw
-  linkStyle 0 stroke:#E6B800,stroke-width:2px
-  linkStyle 1 stroke:#E6B800,stroke-width:2px
-  linkStyle 2 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 3 stroke:#DD3522,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 4 stroke:#00A4A6,stroke-width:2px
-  linkStyle 5 stroke:#00A4A6,stroke-width:2px,stroke-dasharray:5 5
-  linkStyle 6 stroke:#808080,stroke-width:2px
-  linkStyle 7 stroke:#808080,stroke-width:2px
-  linkStyle 8 stroke:#E6B800,stroke-width:2px
-```
+![Tier 5 architecture](diagrams/tier5-loadtest.png)
 
 <details>
-<summary>Subnet view: what runs where after Tier 5</summary>
+<summary>Subnet view (Mermaid): what runs where after Tier 5</summary>
 
 ```mermaid
 flowchart TB
