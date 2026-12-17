@@ -437,8 +437,10 @@ Refresh the bastion's page: you now see the student records, read from RDS.
 
 1. Edit your copy of `userdata/launch-template.sh`: fill in `DB_HOST` and `DB_PASSWORD`. Keep the single quotes.
 2. Create a **new version** of `app-lt` with this user data. Set `app-asg` to use launch template version **Latest**.
-3. Start an **instance refresh** on `app-asg` (*Instance refresh* tab, minimum healthy percentage 50%). The group replaces its instances one by one with instances from the new version, while the site stays up. Keep refreshing the load balancer URL while it runs: yellow pages turn into student records.
+3. **Terminate** the `app-server` instances and wait for the Auto-Scaling Group to launch new ones.
 4. Check: the load balancer URL shows the **student records** on every instance. `/healthz?db=1` returns `"status": "ok"`.
+
+**Note:** for step 3, ideally you start an **instance refresh** on `app-asg` (*Instance refresh* tab, minimum healthy percentage 50%). Unfortunately, IAM blocks `autoscaling:StartInstanceRefresh` permissions to our Auto-Scaling Group. During an instance refresh, the group replaces its instances one by one with instances from the new version, while the site stays up. In a real-world AWS account, this feature is recommended over manually terminating EC2 instances.
 
 **Question:** user data runs only at an instance's first boot. Why does that make the instance refresh necessary?
 
