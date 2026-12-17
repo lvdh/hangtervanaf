@@ -521,7 +521,7 @@ flowchart TB
 
 The private subnets are offline. Web servers in a private subnet still need to reach the internet **outbound**, to install packages and download the app.
 
-1. Create a **NAT gateway** in the **public subnet in AZ A**: connectivity type *Public*, allocate an **Elastic IP**.
+1. Create a **NAT gateway** in the **public subnet in AZ A**: availability mode: Zonal, subnet: public in AZ A, connectivity type *Public*, allocate an **Elastic IP**.
 2. Edit the **route tables of both private subnets**: add `0.0.0.0/0` → your NAT gateway.
 
 **Check:** the Resource map now shows the private subnets routing to the NAT gateway.
