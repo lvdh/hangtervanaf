@@ -279,7 +279,7 @@ Don't wait for it: continue with 2.3. Your website doesn't need the database yet
 1. Open `userdata/launch-template.sh`. **Leave the database placeholders as they are**: you have no database yet. The website works anyway and shows a yellow **Database not configured yet**. You connect the database in Tier 3. Don't change `APP_URL`: your teacher has set it.
 2. Create a **launch template** `app-lt`:
    - Amazon Linux 2023 (kernel-6.18), `t3.micro`, key pair `vockey`
-   - Network settings: **don't include a subnet**. Security group **`app-sg`**. Under *Advanced network configuration*, set **Auto-assign public IP: Enable**.
+   - Network settings: **don't include a subnet**. Security group **`app-sg`**. Under *Advanced network configuration*, set **Auto-assign public IP: Enable**. Option no longer available? Continue with the next step.
    - Resource tags: **`Name` = `app-server`**, applied to **instances**
    - *Advanced details*:
      - **Credit specification: Standard** (you'll see why in Tier 5)
@@ -532,7 +532,7 @@ The private subnets are offline. Web servers in a private subnet still need to r
 
 ### Step 2: Move the Auto Scaling group to the private subnets (40 min)
 
-1. Create a **new version** of `app-lt`: set **Auto-assign public IP** to **Disable**. Keep everything else.
+1. Create a **new version** of `app-lt`: set **Auto-assign public IP** to **Disable**. Option no longer available? Continue with the next step. Keep the other options as-is.
 2. Edit `app-asg`:
    - Launch template version: **Latest**
    - Network: select the **two private subnets** and remove the public subnets
